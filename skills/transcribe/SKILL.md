@@ -12,7 +12,7 @@ Tool: `~/.claude/skills/transcribe/scripts/transcribe.py` (API key is read from 
     uv run ~/.claude/skills/transcribe/scripts/transcribe.py "/path/to/file.m4a" -s -o "<session directory>/<input name>.md"
 
 - Paths pasted from a terminal may contain backslash escapes (`\ `, `\~`). Remove them and quote the path.
-- Save output in the directory where the Claude session is running, unless the user states otherwise. Always pass `-o` with an absolute path; without it the tool writes next to the input.
+- Save output in the directory where the Claude session is running, unless the user states otherwise. Meeting transcripts go in its `Meetings` folder (see the meeting workflow). Always pass `-o` with an absolute path; without it the tool writes next to the input.
 - `-s` labels speakers; use it for meetings and calls. Omit it for a single-voice memo.
 - `-l en` (repeatable) gives language hints. `--json` also saves token timestamps. `--keep` leaves the data on Soniox.
 - If the output exists, ask before using `-f`; it may be a hand-written note.
@@ -31,7 +31,8 @@ Build these from what the user says about the recording: put people, companies a
 Example request: "<file> - transcribe this meeting between <person A>, <person B> and <person C>. We talked about <topic>."
 
 1. Transcribe with `-s`, passing each person and company as `-t` and the topic and participants as `-d`.
-2. After the `.md` file is saved, read all of it. What happens next depends on whether the user said who was on the call.
+   Meeting transcripts are stored in `<session directory>/Meetings/`, unless the user states otherwise. Create the folder only once the transcription file exists: first check that `Meetings/<input name>.md` is not already there (if it is, ask before replacing it), transcribe with `-o` pointing at the session directory, and after the run succeeds, `mkdir -p` the `Meetings` folder and move the new `.md` (and `.json`, if any) into it with `mv -n`. If the session directory already holds a file with that name, ask first. The recording is not moved.
+2. After the `.md` file is in `Meetings`, read all of it. What happens next depends on whether the user said who was on the call.
 
 ### The user said who was on the call
 

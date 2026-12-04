@@ -38,8 +38,10 @@ Start a new session, then:
 
     /transcribe /path/to/recording.m4a - a meeting between <names> about <topic>
 
-Claude saves `recording.md` in the directory where the session is running,
-unless you say otherwise. If you say who was on the call, it infers which
+Claude saves meeting transcripts in a `Meetings` folder inside the directory
+where the session is running, creating it once the transcript exists. Other
+transcripts are saved in the session directory. You can choose another place.
+The recording stays where it is. If you say who was on the call, it infers which
 speaker is who and asks only when unsure. If not, it shows sample quotes for
 each speaker and asks you to name them.
 
