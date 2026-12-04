@@ -64,5 +64,6 @@ If the file has no speaker labels (only one voice detected), say so and skip the
 - Never write anything about a real recording (names, companies, topics, quotes, file paths) into this skill folder. Pass context on the command line for that run only. Keep context files outside it.
 - Each run uploads the audio to Soniox and may cost credit. Transcribe only the files the user asked for.
 - Only `.mp4` and `.m4a` are accepted; the limit is 300 minutes per file.
+- Leave the recording where it is. Never copy, move or delete it unless the user asks.
 - Report the saved path. Pass on any deletion warnings, since data may remain on Soniox.
 - Speaker numbers are not names. Rename them only from the user's answer or from clear evidence matched to participants the user named. Never invent a name.
