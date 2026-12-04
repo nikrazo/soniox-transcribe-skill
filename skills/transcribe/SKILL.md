@@ -9,10 +9,10 @@ Tool: `~/.claude/skills/transcribe/scripts/transcribe.py` (API key is read from 
 
 ## Run
 
-    uv run ~/.claude/skills/transcribe/scripts/transcribe.py "/path/to/file.m4a" -s
+    uv run ~/.claude/skills/transcribe/scripts/transcribe.py "/path/to/file.m4a" -s -o "<session directory>/<input name>.md"
 
 - Paths pasted from a terminal may contain backslash escapes (`\ `, `\~`). Remove them and quote the path.
-- Output is `<input name>.md` next to the input. Change it with `-o`.
+- Save output in the directory where the Claude session is running, unless the user states otherwise. Always pass `-o` with an absolute path; without it the tool writes next to the input.
 - `-s` labels speakers; use it for meetings and calls. Omit it for a single-voice memo.
 - `-l en` (repeatable) gives language hints. `--json` also saves token timestamps. `--keep` leaves the data on Soniox.
 - If the output exists, ask before using `-f`; it may be a hand-written note.
@@ -31,18 +31,30 @@ Build these from what the user says about the recording: put people, companies a
 Example request: "<file> - transcribe this meeting between <person A>, <person B> and <person C>. We talked about <topic>."
 
 1. Transcribe with `-s`, passing each person and company as `-t` and the topic and participants as `-d`.
-2. After the `.md` file is saved, read it and ask the user in chat to name the speakers. Then stop and wait for the answer. List every speaker label found in the file, each with its turn count and two or three short distinctive quotes with timestamps, so the user can recognize the voice:
+2. After the `.md` file is saved, read all of it. What happens next depends on whether the user said who was on the call.
 
-       Saved: <path>
-       Please name the speakers (participants you mentioned: <names>):
-       - Speaker 1 (42 turns): "..." (00:01:10), "..." (00:05:32)
-       - Speaker 2 (37 turns): "..." (00:00:04), "..." (00:12:01)
-       - Speaker 3 (5 turns): "..." (00:20:15), "..." (00:21:40)
-       Reply like "1 = <name>, 2 = <name>, 3 = <name>". You can skip any.
+### The user said who was on the call
 
-   You may add a "likely <name>" guess when the transcript gives clear evidence; mark it as a guess.
-   The number of labels may differ from the number of participants; say so if it does.
-3. When the user answers, edit the same `.md` file: replace each `**Speaker N**` label with `**Name**`. Change labels only, never the spoken text. Skipped speakers keep their number. Two labels may get the same name.
+Infer which label is which person from what the user told you (roles, who asked questions, who presented, topics) and from the transcript (introductions, names used to address someone, what each speaker says about themselves).
+
+- When the evidence is clear, edit the labels without asking first. Then report each mapping with its turn count and the evidence (a short quote with timestamp), say that it is inferred, and invite corrections.
+- Label only the speakers you can tell apart with confidence. For the rest, keep the number and ask the user, using the list format below.
+- If the number of labels differs from the number of participants, say so. Never force a name onto an extra label.
+
+### The user gave no speakers
+
+List every speaker label found in the file, each with its turn count and two or three short distinctive quotes with timestamps, so the user can recognize the voice. Ask the user to name them, then stop and wait for the answer.
+
+    Saved: <path>
+    Please name the speakers:
+    - Speaker 1 (42 turns): "..." (00:01:10), "..." (00:05:32)
+    - Speaker 2 (37 turns): "..." (00:00:04), "..." (00:12:01)
+    - Speaker 3 (5 turns): "..." (00:20:15), "..." (00:21:40)
+    Reply like "1 = <name>, 2 = <name>, 3 = <name>". You can skip any.
+
+### Editing labels
+
+3. Edit the same `.md` file: replace each `**Speaker N**` label with `**Name**`. Change labels only, never the spoken text. Skipped speakers keep their number. Two labels may get the same name.
 4. Confirm which labels changed and which remain.
 
 If the file has no speaker labels (only one voice detected), say so and skip the question.
@@ -53,4 +65,4 @@ If the file has no speaker labels (only one voice detected), say so and skip the
 - Each run uploads the audio to Soniox and may cost credit. Transcribe only the files the user asked for.
 - Only `.mp4` and `.m4a` are accepted; the limit is 300 minutes per file.
 - Report the saved path. Pass on any deletion warnings, since data may remain on Soniox.
-- Speaker numbers are not names. Never rename them without the user's answer.
+- Speaker numbers are not names. Rename them only from the user's answer or from clear evidence matched to participants the user named. Never invent a name.

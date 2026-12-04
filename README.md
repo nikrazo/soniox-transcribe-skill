@@ -3,7 +3,8 @@
 Transcribe `.mp4` and `.m4a` recordings to Markdown with the
 [Soniox](https://soniox.com) async speech-to-text API.
 
-- Speaker separation, with Claude asking you to name each speaker
+- Speaker separation: Claude infers names from the participants you mention,
+  or asks you to name each speaker
 - Names, jargon and a description sent as context to improve accuracy
 - Uploads and transcriptions deleted from Soniox after each run by default
 
@@ -37,8 +38,10 @@ Start a new session, then:
 
     /transcribe /path/to/recording.m4a - a meeting between <names> about <topic>
 
-Claude saves `recording.md` next to the input, shows sample quotes for each
-speaker and asks you who is who.
+Claude saves `recording.md` in the directory where the session is running,
+unless you say otherwise. If you say who was on the call, it infers which
+speaker is who and asks only when unsure. If not, it shows sample quotes for
+each speaker and asks you to name them.
 
 ## Use from the terminal
 
